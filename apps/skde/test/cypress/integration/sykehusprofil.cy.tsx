@@ -2,7 +2,7 @@
 
 context("Testing of sykehusprofil page", () => {
   beforeEach(() => {
-    cy.visit("/sykehusprofil");
+    cy.visit("sykehusprofil");
   });
   it("Main page", () => {
     cy.viewport(1550, 1750);
