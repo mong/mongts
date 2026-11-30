@@ -28,6 +28,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "hjerte",
     medfield_full_name: "Hjerte- og karsykdommer",
     ind_title: "Tittel til indikator nr. 1 for hjerte- og karsykdommer",
+    ind_description: "Beskrivelse på indikator nr. 1",
   },
   {
     // Red
@@ -54,6 +55,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "hjerte",
     medfield_full_name: "Hjerte- og karsykdommer",
     ind_title: "Tittel til indikator nr. 2 for hjerte- og karsykdommer",
+    ind_description: "Beskrivelse på indikator nr. 2",
   },
   {
     // Yellow
@@ -80,6 +82,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "diabetes",
     medfield_full_name: "Diabetes",
     ind_title: "Tittel til indikator nr. 1 for diabetes",
+    ind_description: "Beskrivelse på indikator nr. 1 for diabetes",
   },
   {
     // Green
@@ -106,6 +109,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "diabetes",
     medfield_full_name: "Diabetes",
     ind_title: "Tittel til indikator nr. 2 for diabetes",
+    ind_description: "Beskrivelse på indikator nr. 2 for diabetes",
   },
   {
     // Green
@@ -132,6 +136,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "barn",
     medfield_full_name: "Barn",
     ind_title: "Tittel til indikator nr. 1 for barn",
+    ind_description: "Beskrivelse på indikator nr. 1 for barn",
   },
   {
     // Green
@@ -158,6 +163,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "barn",
     medfield_full_name: "Barn",
     ind_title: "Tittel til indikator nr. 2 for barn",
+    ind_description: "Beskrivelse på indikator nr. 2 for barn",
   },
   {
     // Green
@@ -184,6 +190,7 @@ const medfieldTableData: Indicator[] = [
     medfield_name: "barn",
     medfield_full_name: "Barn",
     ind_title: "Tittel til indikator nr. 3 for barn",
+    ind_description: "Beskrivelse på indikator nr. 3 for barn",
   },
 ];
 
