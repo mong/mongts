@@ -42,6 +42,7 @@ type ChartItem = {
   series: ChartSeries[];
   title: string;
   xLabels: number[];
+  indicatorDescription: string | null;
 };
 
 // Hook for tracking the width of an element
@@ -475,6 +476,7 @@ function ChartCard({
           grid={{ horizontal: true }}
         />
       )}
+      <div>{item.indicatorDescription}</div>
     </div>
   );
 }
@@ -529,6 +531,7 @@ function buildChartData(records: DataPoint[], language: string): ChartItem[] {
       series,
       title: indicatorRecords[0]?.ind_title ?? "Uten tittel",
       xLabels,
+      indicatorDescription: indicatorRecords[0]?.ind_description,
     };
   });
 }

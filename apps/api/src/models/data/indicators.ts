@@ -35,6 +35,9 @@ export const indicatorsModel = (filter?: Filter): Promise<Indicator[]> =>
       "medfield.name as medfield_name",
       "medfield.full_name as medfield_full_name",
       db.raw("COALESCE(ind_description.title, ind.title) as ind_title"),
+      db.raw(
+        "COALESCE(ind_description.description, ind.long_description) as ind_description",
+      ),
     )
     .from("agg_data")
     .modify((queryBuilder) => {
