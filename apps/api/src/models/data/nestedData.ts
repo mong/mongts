@@ -3,12 +3,15 @@ import type { DataPoint, IndicatorData, Registry } from "types";
 import db from "../../db";
 import type { Filter } from ".";
 
+const DEFAULT_LANGUAGE = "no";
+
 export const aggData = (filter?: Filter): Promise<DataPoint[]> =>
   db
     .select(
       "id",
       "ind_id as indicatorID",
       "unit_name as unitName",
+      "unit_level",
       "year",
       "var",
       "denominator",
@@ -24,15 +27,16 @@ export const indTable = (filter?: Filter): Promise<IndicatorData[]> =>
   db
     .select(
       "id as indicatorID",
-      "title as indicatorTitle",
+      db.raw("COALESCE(ind_description.title, ind.title) as indicatorTitle"),
       "level_green as levelGreen",
       "level_yellow as levelYellow",
       "level_direction as levelDirection",
       "min_denominator as minDenominator",
       "min_value as minValue",
       "max_value as maxValue",
-      "short_description as shortDescription",
-      "long_description as longDescription",
+      db.raw(
+        "COALESCE(ind_description.description, ind.long_description) as longDescription",
+      ),
       "type as indType",
       "name as sortingName",
       "sformat as format",
@@ -40,6 +44,12 @@ export const indTable = (filter?: Filter): Promise<IndicatorData[]> =>
       "dg_id as dataQualityIndicatorID",
     )
     .from("ind")
+    .leftJoin("ind_description", function () {
+      this.on("ind.id", "=", "ind_description.ind_id").andOnVal(
+        "ind_description.language",
+        filter?.language ?? DEFAULT_LANGUAGE,
+      );
+    })
     .where("include", 1)
     .modify(withIndFilter, filter);
 
@@ -50,6 +60,7 @@ export const regTable = (filter?: Filter): Promise<Registry[]> =>
       "name as registerName",
       "short_name as registerShortName",
       "id as registerID",
+      "nordic as nordic",
     )
     .from("registry")
     .modify(withRegFilter, filter);
@@ -57,6 +68,9 @@ export const regTable = (filter?: Filter): Promise<Registry[]> =>
 function withRegFilter(builder: Knex.QueryBuilder, filter?: Filter) {
   if (filter?.register) {
     builder.where("name", filter.register);
+  }
+  if (filter?.nordic) {
+    builder.where("nordic", filter.nordic);
   }
 }
 
@@ -90,6 +104,9 @@ function withDataFilter(builder: Knex.QueryBuilder, filter?: Filter) {
   }
   if (filter?.unit_name) {
     builder.whereIn("unit_name", filter.unit_name);
+  }
+  if (filter?.unit_level) {
+    builder.andWhere("unit_level", filter.unit_level);
   }
   if (filter?.context) {
     builder.where("context", filter.context);
