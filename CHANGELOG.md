@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.2](https://github.com/mong/mongts/compare/v1.17.1...v1.17.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update material-ui monorepo from v9.17.0 to v9.18.0 ([#5236](https://github.com/mong/mongts/issues/5236)) ([79249ee](https://github.com/mong/mongts/commit/79249ee35aeef3d637a811e4b982086ced13f585))
+
 ## [1.17.0](https://github.com/mong/mongts/compare/v1.16.4...v1.17.0) (2026-11-24)
 
 
