@@ -69,8 +69,8 @@ function withRegFilter(builder: Knex.QueryBuilder, filter?: Filter) {
   if (filter?.register) {
     builder.where("name", filter.register);
   }
-  if (filter?.nordic) {
-    builder.where("nordic", filter.nordic);
+  if (filter?.nordic !== undefined) {
+    builder.where("nordic", filter.nordic ? 1 : 0);
   }
 }
 
