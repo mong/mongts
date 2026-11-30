@@ -154,7 +154,7 @@ export default function NordiskeSammenlingninger() {
     <Box>
       <HeroBanner
         description="Her kan du se resultater fra nasjonale medisinske kvalitetsregistre, og sammenligne indikatorer mellom nordiske land"
-        title="Nordisk profil"
+        title="Nordiske sammenligninger"
         image="/hero-bg-6.jpg"
       />
       <div className="flex bg-neutral-0 w-full align-middle justify-center px-6 md:px-12 sticky top-0 z-60 shadow-xs">
