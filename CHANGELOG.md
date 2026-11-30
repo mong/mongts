@@ -1,12 +1,5 @@
 # Changelog
 
-## [1.17.1](https://github.com/mong/mongts/compare/v1.17.0...v1.17.1) (2026-11-30)
-
-
-### Bug Fixes
-
-* cypress for Sykehusprofil ([#5246](https://github.com/mong/mongts/issues/5246)) ([e72a2df](https://github.com/mong/mongts/commit/e72a2dfd559734ce15713e754776e3f4c1ea45ae))
-
 ## [1.17.0](https://github.com/mong/mongts/compare/v1.16.4...v1.17.0) (2026-11-24)
 
 
