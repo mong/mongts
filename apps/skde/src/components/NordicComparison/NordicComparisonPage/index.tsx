@@ -23,6 +23,7 @@ import { useState } from "react";
 import type { IndicatorData, RegisterData, RegisterName } from "types";
 import { mainQueryStateConfig } from "@/app_config";
 import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
+import { Markdown } from "@/components/Markdown";
 import { getLastCompleteYear } from "@/helpers/functions";
 import { formatMuiChartDataV2 } from "@/helpers/functions/formatMuiChartData";
 import {
@@ -369,7 +370,7 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
             title="Data og datakvalitet"
             variant="text"
           >
-            {data.longDescription}
+            <Markdown>{data.longDescription ?? ""}</Markdown>
           </AccordionItem>
         </Accordion>
       </div>
