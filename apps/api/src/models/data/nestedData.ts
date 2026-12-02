@@ -34,6 +34,7 @@ export const indTable = (filter?: Filter): Promise<IndicatorData[]> =>
       "min_denominator as minDenominator",
       "min_value as minValue",
       "max_value as maxValue",
+      "ind.short_description as shortDescription",
       db.raw(
         "COALESCE(ind_description.description, ind.long_description) as longDescription",
       ),
