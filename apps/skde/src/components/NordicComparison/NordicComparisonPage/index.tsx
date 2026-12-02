@@ -54,9 +54,9 @@ export default function NordiskeSammenlingninger() {
     language: selectedLanguage,
   });
 
-  const registers = Array.isArray(indicatorQuery.data)
-    ? (indicatorQuery.data as RegisterData[])
-    : [];
+  const registers = indicatorQuery.data?.filter((row: RegisterData) =>
+    selectedMedicalFields.includes(row.registerName),
+  );
 
   const languageDropdownItems = {
     groups: [
