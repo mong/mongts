@@ -364,21 +364,6 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
   );
 }
 
-/* nestedData has no unit_level, so countries are matched by name */
-const countryNames = new Set(["nasjonalt", "danmark", "island", "norge"]);
-
-/* Keeps only country rows, and drops indicators left without any */
-function filterCountries(indicators: IndicatorData[]) {
-  return indicators
-    .map((indicator) => ({
-      ...indicator,
-      data: indicator.data?.filter((row) =>
-        countryNames.has(row.unitName.toLowerCase()),
-      ),
-    }))
-    .filter((indicator) => indicator.data?.length);
-}
-
 // Format unit names based on the selected language
 function formatUnitName(unitName: string, language: string) {
   const translations: Record<string, Record<string, string>> = {
