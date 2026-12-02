@@ -7,6 +7,7 @@ import {
   Dropdown,
   HeroBanner,
   Icon,
+  LoadingLogo,
   PageContent,
 } from "@mong/material-ui";
 import {
@@ -29,6 +30,21 @@ import { formatMuiChartDataV2 } from "@/helpers/functions/formatMuiChartData";
 import { useIndicatorQuery } from "@/helpers/hooks/apihooks";
 import { MuiLineChart } from "../../Charts/MuiLineChart";
 
+const languageDropdownItems = {
+  groups: [
+    {
+      items: [
+        { value: "no", label: "Norsk" },
+        { value: "se", label: "Svenska" },
+        { value: "dk", label: "Dansk" },
+        { value: "fi", label: "Suomi" },
+        { value: "is", label: "Íslenska" },
+        { value: "en", label: "English" },
+      ],
+    },
+  ],
+};
+
 export default function NordiskeSammenlingninger() {
   const [selectedMedicalFields, setSelectedMedicalFields] = useQueryState(
     "registries",
@@ -46,32 +62,17 @@ export default function NordiskeSammenlingninger() {
   };
 
   const indicatorQuery = useIndicatorQuery({
-    nested: true,
     type: "ind",
+    nested: true,
+    nordic: true,
     unitLevel: "nation",
     context: "caregiver",
-    nordic: true,
     language: selectedLanguage,
   });
 
   const registers = indicatorQuery.data?.filter((row: RegisterData) =>
     selectedMedicalFields.includes(row.registerName),
   );
-
-  const languageDropdownItems = {
-    groups: [
-      {
-        items: [
-          { value: "no", label: "Norsk" },
-          { value: "se", label: "Svenska" },
-          { value: "dk", label: "Dansk" },
-          { value: "fi", label: "Suomi" },
-          { value: "is", label: "Íslenska" },
-          { value: "en", label: "English" },
-        ],
-      },
-    ],
-  };
 
   const [medicalFieldPopupOpen, setMedicalFieldPopupOpen] = useState(false);
 
@@ -153,7 +154,7 @@ export default function NordiskeSammenlingninger() {
               alignItems: "center",
             }}
           >
-            <Typography variant="h5">Laster nordiske data...</Typography>
+            <LoadingLogo height={40} />
           </Stack>
         ) : indicatorQuery.isError ? (
           <Stack
@@ -211,7 +212,7 @@ export default function NordiskeSammenlingninger() {
 
                   <div
                     // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
-                    className={`grid h-full w-full gap-12 ${
+                    className={`grid h-full w-full items-start gap-12 ${
                       register.indicatorData.length === 1
                         ? "grid-cols-1"
                         : "md:grid-cols-1 lg:grid-cols-2"
@@ -349,7 +350,7 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
         showLogo={false}
       />
       <div className="px-5 pb-5">
-        <Accordion keyId="accordion-item-story" variant="text">
+        <Accordion keyId={`accordion-${data.indicatorID}`} variant="text">
           <AccordionItem
             defaultOpen={false}
             showIcon
@@ -364,54 +365,54 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
   );
 }
 
+const unitNameTranslations: Record<string, Record<string, string>> = {
+  no: {
+    Nasjonalt: "Norge",
+    Sverige: "Sverige",
+    Danmark: "Danmark",
+    Finland: "Finland",
+    Island: "Island",
+  },
+  se: {
+    Nasjonalt: "Norge",
+    Sverige: "Sverige",
+    Danmark: "Danmark",
+    Finland: "Finland",
+    Island: "Island",
+  },
+  dk: {
+    Nasjonalt: "Norge",
+    Sverige: "Sverige",
+    Danmark: "Danmark",
+    Finland: "Finland",
+    Island: "Island",
+  },
+  fi: {
+    Nasjonalt: "Norja",
+    Sverige: "Ruotsi",
+    Danmark: "Tanska",
+    Finland: "Suomi",
+    Island: "Islanti",
+  },
+  is: {
+    Nasjonalt: "Noregur",
+    Sverige: "Svíþjóð",
+    Danmark: "Danmörk",
+    Finland: "Finnland",
+    Island: "Ísland",
+  },
+  en: {
+    Nasjonalt: "Norway",
+    Sverige: "Sweden",
+    Danmark: "Denmark",
+    Finland: "Finland",
+    Island: "Iceland",
+  },
+};
+
 // Format unit names based on the selected language
 function formatUnitName(unitName: string, language: string) {
-  const translations: Record<string, Record<string, string>> = {
-    no: {
-      Nasjonalt: "Norge",
-      Sverige: "Sverige",
-      Danmark: "Danmark",
-      Finland: "Finland",
-      Island: "Island",
-    },
-    se: {
-      Nasjonalt: "Norge",
-      Sverige: "Sverige",
-      Danmark: "Danmark",
-      Finland: "Finland",
-      Island: "Island",
-    },
-    dk: {
-      Nasjonalt: "Norge",
-      Sverige: "Sverige",
-      Danmark: "Danmark",
-      Finland: "Finland",
-      Island: "Island",
-    },
-    fi: {
-      Nasjonalt: "Norja",
-      Sverige: "Ruotsi",
-      Danmark: "Tanska",
-      Finland: "Suomi",
-      Island: "Islanti",
-    },
-    is: {
-      Nasjonalt: "Noregur",
-      Sverige: "Svíþjóð",
-      Danmark: "Danmörk",
-      Finland: "Finnland",
-      Island: "Ísland",
-    },
-    en: {
-      Nasjonalt: "Norway",
-      Sverige: "Sweden",
-      Danmark: "Denmark",
-      Finland: "Finland",
-      Island: "Iceland",
-    },
-  };
-
-  const translatedUnitName = translations[language]?.[unitName];
+  const translatedUnitName = unitNameTranslations[language]?.[unitName];
   if (translatedUnitName) return translatedUnitName;
 
   // If no translation is found, return the original unit name with the first letter capitalized
