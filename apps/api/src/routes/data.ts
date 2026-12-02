@@ -785,6 +785,11 @@ Router.get("/:register/years", selectionYearsController);
  *          type: string
  *        description: Filter for caregiver or resident
  *      - in: query
+ *        name: unit_level
+ *        schema:
+ *          type: string
+ *        description: Filter for the desired unit level (hospital, hf, rhf or nation)
+ *      - in: query
  *        name: type
  *        schema:
  *          type: string
@@ -815,7 +820,7 @@ Router.get("/:register/years", selectionYearsController);
  *        name: language
  *        schema:
  *          type: string
- *        description: The desired language of the incidator's title and description
+ *        description: The desired language of the indicator's title and description
  *      - in: query
  *        name: nordic
  *        schema:
