@@ -20,7 +20,7 @@ import { Box } from "@mui/system";
 import { useChartProApiRef } from "@mui/x-charts-pro";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
-import type { IndicatorData, RegisterData, RegisterName } from "types";
+import type { IndicatorData, RegisterData } from "types";
 import { mainQueryStateConfig } from "@/app_config";
 import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
 import { Markdown } from "@/components/Markdown";
