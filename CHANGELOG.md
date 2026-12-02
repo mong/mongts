@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.2](https://github.com/mong/mongts/compare/v1.17.1...v1.7.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** update material-ui monorepo from v9.17.0 to v9.18.0 ([#5236](https://github.com/mong/mongts/issues/5236)) ([79249ee](https://github.com/mong/mongts/commit/79249ee35aeef3d637a811e4b982086ced13f585))
+* filter for nordisk, enhetsnivå og språk ([#5244](https://github.com/mong/mongts/issues/5244)) ([ab8ca88](https://github.com/mong/mongts/commit/ab8ca8880f22a153eb682a2a09682b8292e99a9f))
+
+
+### Miscellaneous Chores
+
+* release 1.17.1 ([896b60f](https://github.com/mong/mongts/commit/896b60fe85129eb51c39f0dc64c5999f17c72972))
+* release 1.7.2 ([604ffc7](https://github.com/mong/mongts/commit/604ffc7c0105711607f2e502da73bb43173a42cb))
+
 ## [1.17.1](https://github.com/mong/mongts/compare/v1.17.0...v1.17.1) (2026-12-02)
 
 
