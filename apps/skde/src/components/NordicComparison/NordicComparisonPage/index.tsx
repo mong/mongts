@@ -20,15 +20,13 @@ import { Box } from "@mui/system";
 import { useChartProApiRef } from "@mui/x-charts-pro";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
-import type { IndicatorData, RegisterData, RegisterName } from "types";
+import type { IndicatorData, RegisterData } from "types";
 import { mainQueryStateConfig } from "@/app_config";
 import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
+import { Markdown } from "@/components/Markdown";
 import { getLastCompleteYear } from "@/helpers/functions";
 import { formatMuiChartDataV2 } from "@/helpers/functions/formatMuiChartData";
-import {
-  useIndicatorQuery,
-  useRegisterNamesQuery,
-} from "@/helpers/hooks/apihooks";
+import { useIndicatorQuery } from "@/helpers/hooks/apihooks";
 import { MuiLineChart } from "../../Charts/MuiLineChart";
 
 export default function NordiskeSammenlingninger() {
@@ -50,32 +48,15 @@ export default function NordiskeSammenlingninger() {
   const indicatorQuery = useIndicatorQuery({
     nested: true,
     type: "ind",
+    unitLevel: "nation",
+    context: "caregiver",
+    nordic: true,
+    language: selectedLanguage,
   });
 
-  const registerNamesQuery = useRegisterNamesQuery();
-
-  const nordicRegistries = new Set(
-    ((registerNamesQuery.data as RegisterName[] | undefined) ?? [])
-      .filter((registry) => registry.nordic === 1)
-      .map((registry) => registry.rname),
+  const registers = indicatorQuery.data?.filter((row: RegisterData) =>
+    selectedMedicalFields.includes(row.registerName),
   );
-
-  const registers = Array.isArray(indicatorQuery.data)
-    ? (indicatorQuery.data as RegisterData[])
-    : [];
-
-  const selectedRegistriesSet = new Set(selectedMedicalFields);
-  const selectedRegisters = registers
-    .filter(
-      (register) =>
-        selectedRegistriesSet.has(register.registerName) &&
-        nordicRegistries.has(register.registerName),
-    )
-    .map((register) => ({
-      ...register,
-      indicatorData: filterCountries(register.indicatorData),
-    }))
-    .filter((register) => register.indicatorData.length > 0);
 
   const languageDropdownItems = {
     groups: [
@@ -185,10 +166,10 @@ export default function NordiskeSammenlingninger() {
           >
             <Typography variant="h5">Kunne ikke hente nordiske data</Typography>
           </Stack>
-        ) : selectedRegisters.length > 0 ? (
+        ) : registers.length > 0 ? (
           <div className="flex w-full items-center justify-center px-6 py-12 sm:px-12">
             <Stack spacing={5} className="h-full w-full max-w-360">
-              {selectedRegisters.map((register) => (
+              {registers.map((register) => (
                 <Stack key={register.registerName} spacing={3}>
                   <Paper
                     elevation={0}
@@ -236,14 +217,20 @@ export default function NordiskeSammenlingninger() {
                         : "md:grid-cols-1 lg:grid-cols-2"
                     }`}
                   >
-                    {register.indicatorData.map((indicator) => (
-                      <ChartCard
-                        key={`${register.registerName}-${indicator.indicatorID}`}
-                        data={indicator}
-                        registryName={register.registerFullName}
-                        language={selectedLanguage}
-                      />
-                    ))}
+                    {register.indicatorData
+                      .sort((a, b) => {
+                        if (a.sortingName !== null && b.sortingName !== null) {
+                          return a.sortingName?.localeCompare(b.sortingName);
+                        } else return 0;
+                      })
+                      .map((indicator) => (
+                        <ChartCard
+                          key={`${register.registerName}-${indicator.indicatorID}`}
+                          data={indicator}
+                          registryName={register.registerFullName}
+                          language={selectedLanguage}
+                        />
+                      ))}
                   </div>
                 </Stack>
               ))}
@@ -369,27 +356,12 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
             title="Data og datakvalitet"
             variant="text"
           >
-            {data.longDescription}
+            <Markdown>{data.longDescription ?? ""}</Markdown>
           </AccordionItem>
         </Accordion>
       </div>
     </div>
   );
-}
-
-/* nestedData has no unit_level, so countries are matched by name */
-const countryNames = new Set(["nasjonalt", "danmark", "island", "norge"]);
-
-/* Keeps only country rows, and drops indicators left without any */
-function filterCountries(indicators: IndicatorData[]) {
-  return indicators
-    .map((indicator) => ({
-      ...indicator,
-      data: indicator.data?.filter((row) =>
-        countryNames.has(row.unitName.toLowerCase()),
-      ),
-    }))
-    .filter((indicator) => indicator.data?.length);
 }
 
 // Format unit names based on the selected language
