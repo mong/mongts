@@ -51,6 +51,7 @@ export default function NordiskeSammenlingninger() {
     unitLevel: "nation",
     context: "caregiver",
     nordic: true,
+    language: selectedLanguage,
   });
 
   const registers = Array.isArray(indicatorQuery.data)
