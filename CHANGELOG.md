@@ -5,6 +5,7 @@
 
 ### Bug Fixes
 
+* cypress for Sykehusprofil ([#5246](https://github.com/mong/mongts/issues/5246)) ([e72a2df](https://github.com/mong/mongts/commit/e72a2dfd559734ce15713e754776e3f4c1ea45ae))
 * **deps:** update material-ui monorepo from v9.17.0 to v9.18.0 ([#5236](https://github.com/mong/mongts/issues/5236)) ([79249ee](https://github.com/mong/mongts/commit/79249ee35aeef3d637a811e4b982086ced13f585))
 
 
