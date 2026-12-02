@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.17.1](https://github.com/mong/mongts/compare/v1.17.1...v1.17.0) (2026-12-02)
+## [1.17.1](https://github.com/mong/mongts/compare/v1.17.0...v1.17.1) (2026-12-02)
 
 
 ### Bug Fixes
