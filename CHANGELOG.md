@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/mong/mongts/compare/v1.7.2...v1.7.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* high percentage values for trend analysis ([#5237](https://github.com/mong/mongts/issues/5237)) ([2f4483a](https://github.com/mong/mongts/commit/2f4483a5c10c89d44686a63c2e0db762682ed8fd)), closes [#5232](https://github.com/mong/mongts/issues/5232)
+
 ## [1.7.2](https://github.com/mong/mongts/compare/v1.17.1...v1.7.2) (2026-12-02)
 
 
