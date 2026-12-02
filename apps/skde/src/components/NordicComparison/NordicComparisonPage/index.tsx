@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Accordion,
+  AccordionItem,
   Button,
   Dropdown,
   HeroBanner,
@@ -15,64 +17,19 @@ import {
   Typography,
 } from "@mui/material";
 import { Box } from "@mui/system";
-import { LineChart } from "@mui/x-charts";
+import { useChartProApiRef } from "@mui/x-charts-pro";
 import { useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
-import type { Indicator, RegisterName } from "types";
+import { useState } from "react";
+import type { IndicatorData, RegisterData, RegisterName } from "types";
 import { mainQueryStateConfig } from "@/app_config";
 import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
+import { getLastCompleteYear } from "@/helpers/functions";
+import { formatMuiChartDataV2 } from "@/helpers/functions/formatMuiChartData";
 import {
   useIndicatorQuery,
   useRegisterNamesQuery,
 } from "@/helpers/hooks/apihooks";
-
-type DataPoint = Indicator;
-
-type ChartSeries = {
-  data: Array<number | null>;
-  denominators: Array<number | null>;
-  label: string;
-};
-
-type ChartItem = {
-  indicatorId: string;
-  registryName: string;
-  registryFullName: string;
-  registryShortName: string;
-  series: ChartSeries[];
-  title: string;
-  xLabels: number[];
-  indicatorDescription: string | null;
-};
-
-// Hook for tracking the width of an element
-function useElementWidth<T extends HTMLElement = HTMLDivElement>() {
-  const ref = useRef<T | null>(null);
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const updateWidth = () => {
-      const nextWidth = element.getBoundingClientRect().width;
-      setWidth((currentWidth) =>
-        currentWidth === nextWidth ? currentWidth : nextWidth,
-      );
-    };
-
-    updateWidth();
-
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  return { ref, width };
-}
+import { MuiLineChart } from "../../Charts/MuiLineChart";
 
 export default function NordiskeSammenlingninger() {
   const [selectedMedicalFields, setSelectedMedicalFields] = useQueryState(
@@ -91,12 +48,8 @@ export default function NordiskeSammenlingninger() {
   };
 
   const indicatorQuery = useIndicatorQuery({
-    registerShortName: "all",
-    context: "caregiver",
-    language: selectedLanguage,
+    nested: true,
     type: "ind",
-    unitLevel: "nation",
-    nordic: true,
   });
 
   const registerNamesQuery = useRegisterNamesQuery();
@@ -107,25 +60,22 @@ export default function NordiskeSammenlingninger() {
       .map((registry) => registry.rname),
   );
 
-  const indicatorRows = Array.isArray(indicatorQuery.data)
-    ? (indicatorQuery.data as DataPoint[])
+  const registers = Array.isArray(indicatorQuery.data)
+    ? (indicatorQuery.data as RegisterData[])
     : [];
 
-  const nordicRows =
-    nordicRegistries.size === 0
-      ? indicatorRows
-      : indicatorRows.filter((row) => nordicRegistries.has(row.registry_name));
-
-  const chartData = buildChartData(nordicRows, selectedLanguage);
   const selectedRegistriesSet = new Set(selectedMedicalFields);
-  const filteredChartData =
-    selectedRegistriesSet.size === 0
-      ? []
-      : chartData.filter((item) =>
-          selectedRegistriesSet.has(item.registryName),
-        );
-  const chartDataByRegistry = groupChartDataByRegistry(filteredChartData);
-  const margin = { top: 20, right: 25, bottom: 20, left: 20 };
+  const selectedRegisters = registers
+    .filter(
+      (register) =>
+        selectedRegistriesSet.has(register.registerName) &&
+        nordicRegistries.has(register.registerName),
+    )
+    .map((register) => ({
+      ...register,
+      indicatorData: filterCountries(register.indicatorData),
+    }))
+    .filter((register) => register.indicatorData.length > 0);
 
   const languageDropdownItems = {
     groups: [
@@ -235,11 +185,11 @@ export default function NordiskeSammenlingninger() {
           >
             <Typography variant="h5">Kunne ikke hente nordiske data</Typography>
           </Stack>
-        ) : chartDataByRegistry.length > 0 ? (
+        ) : selectedRegisters.length > 0 ? (
           <div className="flex w-full items-center justify-center px-6 py-12 sm:px-12">
             <Stack spacing={5} className="h-full w-full max-w-360">
-              {chartDataByRegistry.map(([registryKey, items]) => (
-                <Stack key={registryKey} spacing={3}>
+              {selectedRegisters.map((register) => (
+                <Stack key={register.registerName} spacing={3}>
                   <Paper
                     elevation={0}
                     sx={{
@@ -263,7 +213,7 @@ export default function NordiskeSammenlingninger() {
                           lineHeight: 1.2,
                         }}
                       >
-                        {items[0]?.registryShortName ?? "Ukjent register"}
+                        {register.registerShortName}
                       </Typography>
                     </Stack>
                     <Button
@@ -281,16 +231,17 @@ export default function NordiskeSammenlingninger() {
                   <div
                     // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
                     className={`grid h-full w-full gap-12 ${
-                      items.length === 1
+                      register.indicatorData.length === 1
                         ? "grid-cols-1"
                         : "md:grid-cols-1 lg:grid-cols-2"
                     }`}
                   >
-                    {items.map((item) => (
+                    {register.indicatorData.map((indicator) => (
                       <ChartCard
-                        key={`${item.registryName}-${item.indicatorId}`}
-                        item={item}
-                        margin={margin}
+                        key={`${register.registerName}-${indicator.indicatorID}`}
+                        data={indicator}
+                        registryName={register.registerFullName}
+                        language={selectedLanguage}
                       />
                     ))}
                   </div>
@@ -327,47 +278,61 @@ export default function NordiskeSammenlingninger() {
   );
 }
 
-// Component for rendering individual chart cards
-function ChartCard({
-  item,
-  margin,
-}: {
-  item: ChartItem;
-  margin: { top: number; right: number; bottom: number; left: number };
-}) {
-  const { ref, width } = useElementWidth();
-  const chartWidth = Math.max(width - 40, 0);
+type ChartCardProps = {
+  data: IndicatorData;
+  registryName: string;
+  language: string;
+};
+
+/* Written to match ChartRowV2 in TreatmentQuality */
+function ChartCard({ data, registryName, language }: ChartCardProps) {
   const [zoom, setZoom] = useState<boolean>(false);
+  const apiRef = useChartProApiRef<"line">();
 
-  const yValues = item.series
-    .flatMap((series) => series.data)
-    .filter((value): value is number => value != null);
+  if (data.data === undefined) {
+    return <div>No data</div>;
+  }
 
-  const yAxisBounds =
-    yValues.length === 0
-      ? { min: 0, max: 1 }
-      : (() => {
-          const rawMin = Math.min(...yValues);
-          const rawMax = Math.max(...yValues);
+  const dataFormat = data.format ? data.format : ",.0%";
+  const percentage = dataFormat.includes("%");
 
-          return {
-            min: rawMin,
-            max: rawMax,
-          };
-        })();
+  /* Holds country names and strips duplicates */
+  const unitNames = Array.from(new Set(data.data.map((row) => row.unitName)));
+
+  /* Creates graph lines from input data */
+  const { lineData, uniqueYears } = formatMuiChartDataV2(
+    data,
+    unitNames,
+    "caregiver",
+    dataFormat,
+  );
+
+  const translatedLineData = lineData.map((line, index) => ({
+    ...line,
+    label: formatUnitName(unitNames[index], language),
+  }));
+
+  /* The delivery_latest_affirm date can be different depending on the year.
+   * Find the latest year and use that. */
+  const affirmYears = data.data.map((row) => {
+    return getLastCompleteYear(row.affirmTime, 0, true);
+  }) as number[];
+
+  const lastAffirmYear = Math.max(...affirmYears);
+
+  const valueAxisFormatter = (value: number) => {
+    return percentage ? `${Math.round(value * 100)} %` : `${value}`;
+  };
 
   return (
-    <div
-      ref={ref}
-      className="min-w-0 overflow-hidden rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm"
-    >
+    <div className="min-w-0 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
       <div className="mb-4 flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 p-5">
           <div className="flex flex-col gap-1">
             <h3 className="text-lg font-semibold text-neutral-800">
-              {item.title}
+              {data.indicatorTitle ?? "Uten tittel"}
             </h3>
-            <p className="text-sm text-neutral-500">{item.registryFullName}</p>
+            <p className="text-sm text-neutral-500">{registryName}</p>
           </div>
           <Button
             onClick={() => {
@@ -381,159 +346,50 @@ function ChartCard({
         </div>
       </div>
 
-      {chartWidth > 0 && (
-        <LineChart
-          series={item.series.map((series) => ({
-            curve: "linear",
-            data: series.data,
-            label: series.label,
-            showMark: true,
-            shape: "circle",
-            // Format the value with its corresponding denominator if available
-            valueFormatter: (
-              value: number | null,
-              context: { dataIndex: number },
-            ) => {
-              if (value == null) return "";
-              // Get the corresponding denominator for this data point
-              const denominator =
-                series.denominators[context.dataIndex] ?? null;
-              const denominatorText =
-                denominator == null ? "" : ` (N = ${denominator})`;
-
-              return `${(value * 100).toFixed(1)}%${denominatorText}`;
-            },
-          }))}
-          xAxis={[
-            {
-              scaleType: "point",
-              data: item.xLabels,
-              valueFormatter: (value: number) => `${value}`,
-              height: 44,
-              tickLabelStyle: {
-                fontSize: 12,
-                fill: "#4b5563",
-              },
-              disableLine: true,
-              labelStyle: {
-                fontSize: 14,
-                fontWeight: 600,
-                fill: "#111827",
-              },
-            },
-          ]}
-          yAxis={[
-            {
-              width: 48,
-              min: zoom ? yAxisBounds.min : 0,
-              max: zoom ? yAxisBounds.max : 1,
-              valueFormatter: (value: number | null) =>
-                value == null ? "" : `${(value * 100).toFixed(0)}%`,
-              tickLabelStyle: {
-                fontSize: 12,
-                fill: "#4b5563",
-              },
-              disableLine: true,
-              disableTicks: true,
-              labelStyle: {
-                fontSize: 14,
-                fontWeight: 600,
-                fill: "#111827",
-              },
-            },
-          ]}
-          margin={margin}
-          height={500}
-          width={chartWidth}
-          axisHighlight={{ x: "line", y: "line" }}
-          sx={{
-            width: "100%",
-            maxWidth: "100%",
-            "& .MuiChartsAxis-label": {
-              letterSpacing: "0.02em",
-            },
-            "& .MuiChartsAxis-tickLabel": {
-              fontWeight: 500,
-            },
-            "& .MuiMarkElement-root": {
-              strokeWidth: 2,
-            },
-          }}
-          slotProps={{
-            tooltip: {
-              trigger: "axis",
-              sx: {
-                "& .MuiChartsTooltip-table caption": {
-                  captionSide: "bottom",
-                  fontSize: 14,
-                  lineHeight: 1.25,
-                  color: "#6b7280",
-                  paddingTop: 1,
-                },
-              },
-            },
-          }}
-          grid={{ horizontal: true }}
-        />
-      )}
-      <div>{item.indicatorDescription}</div>
+      <MuiLineChart
+        data={data}
+        lineData={translatedLineData}
+        uniqueYears={uniqueYears}
+        percentage={percentage}
+        valueAxisFormatter={valueAxisFormatter}
+        lastAffirmYear={lastAffirmYear}
+        zoom={zoom}
+        figureHeight={500}
+        apiRef={apiRef}
+        tickFontSize={12}
+        yAxisWidth={45}
+        xAxisHeight={30}
+        showLogo={false}
+      />
+      <div className="px-5 pb-5">
+        <Accordion keyId="accordion-item-story" variant="text">
+          <AccordionItem
+            defaultOpen={false}
+            showIcon
+            title="Data og datakvalitet"
+            variant="text"
+          >
+            {data.longDescription}
+          </AccordionItem>
+        </Accordion>
+      </div>
     </div>
   );
 }
 
-function buildChartData(records: DataPoint[], language: string): ChartItem[] {
-  // Group the records by indicator ID
-  const groupedByIndicator = new Map<string, DataPoint[]>();
-  for (const record of records) {
-    const currentRecords = groupedByIndicator.get(record.ind_id) ?? [];
-    currentRecords.push(record);
-    groupedByIndicator.set(record.ind_id, currentRecords);
-  }
+/* nestedData has no unit_level, so countries are matched by name */
+const countryNames = new Set(["nasjonalt", "danmark", "island", "norge"]);
 
-  // Build the chart data for each indicator
-  return Array.from(groupedByIndicator.values()).map((indicatorRecords) => {
-    // Extract the unique years for the x-axis labels
-    const xLabels = Array.from(
-      new Set(indicatorRecords.map((record) => record.year)),
-    ).sort((left, right) => left - right);
-    // Extract unique unit names for the current indicator
-    const unitNames = Array.from(
-      new Set(indicatorRecords.map((record) => record.unit_name)),
-    );
-    // Build the series data for each unit name
-    const series = unitNames.map((unitName) => {
-      const valuesByYear = new Map<number, number>();
-      const denominatorsByYear = new Map<number, number>();
-
-      for (const record of indicatorRecords) {
-        if (record.unit_name === unitName) {
-          valuesByYear.set(record.year, record.var);
-          denominatorsByYear.set(record.year, record.denominator);
-        }
-      }
-      // Return the series data for the current unit name
-      return {
-        label: formatUnitName(unitName, language),
-        data: xLabels.map((year) => valuesByYear.get(year) ?? null),
-        denominators: xLabels.map(
-          (year) => denominatorsByYear.get(year) ?? null,
-        ),
-      };
-    });
-    // Return the chart data for the current indicator
-    return {
-      indicatorId: indicatorRecords[0]?.ind_id ?? "",
-      registryName: indicatorRecords[0]?.registry_name ?? "",
-      registryShortName:
-        indicatorRecords[0]?.registry_short_name ?? "Ukjent register",
-      registryFullName:
-        indicatorRecords[0]?.registry_full_name ?? "Ukjent register",
-      series,
-      title: indicatorRecords[0]?.ind_title ?? "Uten tittel",
-      xLabels,
-      indicatorDescription: indicatorRecords[0]?.ind_description,
-    };
-  });
+/* Keeps only country rows, and drops indicators left without any */
+function filterCountries(indicators: IndicatorData[]) {
+  return indicators
+    .map((indicator) => ({
+      ...indicator,
+      data: indicator.data?.filter((row) =>
+        countryNames.has(row.unitName.toLowerCase()),
+      ),
+    }))
+    .filter((indicator) => indicator.data?.length);
 }
 
 // Format unit names based on the selected language
@@ -588,18 +444,4 @@ function formatUnitName(unitName: string, language: string) {
 
   // If no translation is found, return the original unit name with the first letter capitalized
   return unitName.charAt(0).toUpperCase() + unitName.slice(1);
-}
-
-// Group chart data by registry
-function groupChartDataByRegistry(chartItems: ChartItem[]) {
-  const groupedByRegistry = new Map<string, ChartItem[]>();
-
-  for (const item of chartItems) {
-    const groupKey = `${item.registryName}::${item.registryShortName}::${item.registryFullName}`;
-    const currentItems = groupedByRegistry.get(groupKey) ?? [];
-    currentItems.push(item);
-    groupedByRegistry.set(groupKey, currentItems);
-  }
-
-  return Array.from(groupedByRegistry.entries());
 }
