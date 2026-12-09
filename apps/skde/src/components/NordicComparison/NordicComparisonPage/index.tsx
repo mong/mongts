@@ -331,8 +331,8 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
                 onClick: () => setZoom(!zoom),
               },
             ]}
-            className=""
-            border={true}
+            border
+            size="small"
           />
         </div>
       </div>
