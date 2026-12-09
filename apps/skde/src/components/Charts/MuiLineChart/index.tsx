@@ -37,6 +37,9 @@ type MuiLineChartProps = {
     ChartProApi<"line", LineChartProPluginSignatures> | undefined
   >;
   tickFontSize: number;
+  yAxisWidth?: number;
+  xAxisHeight?: number;
+  showLogo?: boolean;
 };
 
 export const MuiLineChart = (props: MuiLineChartProps) => {
@@ -51,6 +54,9 @@ export const MuiLineChart = (props: MuiLineChartProps) => {
     figureHeight,
     apiRef,
     tickFontSize,
+    yAxisWidth = 65,
+    xAxisHeight = 60,
+    showLogo = true,
   } = props;
 
   if (data.data === undefined) {
@@ -105,7 +111,11 @@ export const MuiLineChart = (props: MuiLineChartProps) => {
             // The height must be set so that the axis ticks are not truncated.
             // If this occurs they will not be visible.
             // TODO: set automatically according to the axis tick font.
-            height: 60,
+            /* --------------------------------------------------------
+             * @markuslw: to make this component more flexible, width(y)
+             * and height(x) will be set using optional parameters with
+             * default values for implementation in NordicComparisonPage */
+            height: xAxisHeight,
             data: uniqueYears,
             valueFormatter: (value: number) => value.toString(),
             tickLabelStyle: {
@@ -117,7 +127,7 @@ export const MuiLineChart = (props: MuiLineChartProps) => {
           {
             min: zoom ? yMinLimit : 0,
             max: percentage && !zoom ? yDefaultLimit : yMaxLimit,
-            width: 65,
+            width: yAxisWidth,
             position: "left",
             scaleType: "linear",
             valueFormatter: (value: number) =>
@@ -177,7 +187,7 @@ export const MuiLineChart = (props: MuiLineChartProps) => {
               <MarkPlot />
               <ChartsAxisHighlight x="line" />
             </ChartsSurface>
-            <ChartLogo />
+            {showLogo && <ChartLogo />}
           </CustomChartWrapper>
         </div>
       </ChartsDataProviderPro>
