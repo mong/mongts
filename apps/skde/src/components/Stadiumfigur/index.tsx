@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@mong/material-ui";
 import { Box, Stack, styled, Tab, Tabs, Typography } from "@mui/material";
 import { LineChartPro } from "@mui/x-charts-pro";
 import { useSearchParams } from "next/navigation";
@@ -126,9 +127,23 @@ function CustomTabPanel(props: TabPanelProps) {
 export default function Stadiumfigur() {
   // Copy-paste code from https://mui.com/material-ui/react-tabs/
   const [value, setValue] = React.useState(0);
+  const [year, setYear] = React.useState(reportYear);
+
+  const numberOfYearOptions = 3;
 
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
+  };
+
+  const yearDropdownItems = {
+    groups: [
+      {
+        items: Array.from({ length: numberOfYearOptions }, (_, i) => {
+          const year = reportYear - i;
+          return { value: year.toString(), label: year.toString() };
+        }),
+      },
+    ],
   };
 
   function a11yProps(index: number) {
@@ -140,7 +155,7 @@ export default function Stadiumfigur() {
   // End copy-paste code
 
   const rankQuery = useRegistryRankQuery();
-  const evaluationQuery = useRegistryEvaluationQuery(reportYear);
+  const evaluationQuery = useRegistryEvaluationQuery(year);
 
   const searchParams = useSearchParams();
 
@@ -148,7 +163,7 @@ export default function Stadiumfigur() {
 
   const checkList = RequirementList({
     registry: registry ? registry : "",
-    year: reportYear,
+    year: year,
   });
 
   if (rankQuery.isFetching || evaluationQuery.isFetching) {
@@ -204,6 +219,17 @@ export default function Stadiumfigur() {
 
   return (
     <Box sx={{ width: "100%" }}>
+      <Dropdown
+        disabled={false}
+        width="10rem"
+        items={yearDropdownItems}
+        multiple={false}
+        onChange={(event) => {
+          setYear(Number(event.target.value));
+        }}
+        placeholder="Select an item"
+        value={year.toString()}
+      />
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tabs
           value={value}
