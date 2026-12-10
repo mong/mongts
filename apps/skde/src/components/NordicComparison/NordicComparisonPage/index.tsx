@@ -182,6 +182,9 @@ export default function NordiskeSammenlingninger() {
         </div>
       </div>
       <PageContent>
+        <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
+          <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
+        </div>
         {indicatorQuery.isLoading ? (
           <Box className="bg-transparent">
             <LoadingLogo height={40} />
@@ -192,9 +195,6 @@ export default function NordiskeSammenlingninger() {
           </Box>
         ) : registers.length > 0 ? (
           <div className="flex w-full items-center justify-center sm:px-12">
-            <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
-              <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
-            </div>
             {registers.map((register) => (
               <div
                 // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
