@@ -19,7 +19,6 @@ const levelAColour = "#58A55C";
 const levelBColour = "#FD9C00";
 const levelCColour = "#D85140";
 const noLevelColour = "#777777";
-const reportYear = defaultReviewYear;
 
 type XyData = { x: number; y: string };
 
@@ -127,7 +126,7 @@ function CustomTabPanel(props: TabPanelProps) {
 export default function Stadiumfigur() {
   // Copy-paste code from https://mui.com/material-ui/react-tabs/
   const [value, setValue] = React.useState(0);
-  const [year, setYear] = React.useState(reportYear);
+  const [selectedYear, setSelectedYear] = React.useState(defaultReviewYear);
 
   const numberOfYearOptions = 3;
 
@@ -139,7 +138,7 @@ export default function Stadiumfigur() {
     groups: [
       {
         items: Array.from({ length: numberOfYearOptions }, (_, i) => {
-          const year = reportYear - i;
+          const year = defaultReviewYear - i;
           return { value: year.toString(), label: year.toString() };
         }),
       },
@@ -155,7 +154,7 @@ export default function Stadiumfigur() {
   // End copy-paste code
 
   const rankQuery = useRegistryRankQuery();
-  const evaluationQuery = useRegistryEvaluationQuery(year);
+  const evaluationQuery = useRegistryEvaluationQuery(selectedYear);
 
   const searchParams = useSearchParams();
 
@@ -163,7 +162,7 @@ export default function Stadiumfigur() {
 
   const checkList = RequirementList({
     registry: registry ? registry : "",
-    year: year,
+    year: selectedYear,
   });
 
   if (rankQuery.isFetching || evaluationQuery.isFetching) {
@@ -225,10 +224,10 @@ export default function Stadiumfigur() {
         items={yearDropdownItems}
         multiple={false}
         onChange={(event) => {
-          setYear(Number(event.target.value));
+          setSelectedYear(Number(event.target.value));
         }}
         placeholder="Select an item"
-        value={year.toString()}
+        value={selectedYear.toString()}
       />
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Tabs
@@ -245,7 +244,7 @@ export default function Stadiumfigur() {
         <PlotComponent plotData={plotData} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <h3>{`Ekspertgruppens vurdering av årsrapporten for ${reportYear}`}</h3>
+        <h3>{`Ekspertgruppens vurdering av årsrapporten for ${selectedYear}`}</h3>
         <Typography
           style={{ width: "50%", paddingTop: "2rem" }}
           variant="body1"
