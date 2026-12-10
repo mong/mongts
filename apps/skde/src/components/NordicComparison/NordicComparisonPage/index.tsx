@@ -3,21 +3,16 @@
 import {
   Accordion,
   AccordionItem,
+  Box,
   Button,
   Dropdown,
   HeroBanner,
-  Icon,
+  IconButtonGroup,
   LoadingLogo,
   PageContent,
+  RotateDevice,
 } from "@mong/material-ui";
-import {
-  Paper,
-  type SelectChangeEvent,
-  Stack,
-  Toolbar,
-  Typography,
-} from "@mui/material";
-import { Box } from "@mui/system";
+import { type SelectChangeEvent, Toolbar, Typography } from "@mui/material";
 import { useChartProApiRef } from "@mui/x-charts-pro";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
@@ -26,7 +21,10 @@ import { mainQueryStateConfig } from "@/app_config";
 import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
 import { Markdown } from "@/components/Markdown";
 import { getLastCompleteYear } from "@/helpers/functions";
-import { formatMuiChartDataV2 } from "@/helpers/functions/formatMuiChartData";
+import {
+  formatMuiChartDataV2,
+  makeOnBeforeExport,
+} from "@/helpers/functions/formatMuiChartData";
 import { useIndicatorQuery } from "@/helpers/hooks/apihooks";
 import { MuiLineChart } from "../../Charts/MuiLineChart";
 
@@ -45,6 +43,65 @@ const languageDropdownItems = {
   ],
 };
 
+type titleNamesType = {
+  field: string;
+  selectField: string;
+  lang: string;
+  title: string;
+  subtitle: string;
+};
+
+const titleNames: Record<string, titleNamesType> = {
+  no: {
+    field: "Fagområde",
+    selectField: "Velg fagområde",
+    lang: "Språk",
+    title: "Nordiske sammenligninger",
+    subtitle:
+      "Her kan du se resultater fra nasjonale medisinske kvalitetsregistre, og sammenligne indikatorer mellom nordiske land",
+  },
+  se: {
+    field: "Ämnesområde",
+    selectField: "Välj ämnesområde",
+    lang: "Språk",
+    title: "Nordiska jämförelser",
+    subtitle:
+      "Här kan du se resultat från nationella medicinska kvalitetsregister och jämföra indikatorer mellan nordiska länder",
+  },
+  dk: {
+    field: "Fagområde",
+    selectField: "Vælg fagområde",
+    lang: "Sprog",
+    title: "Nordiske sammenligninger",
+    subtitle:
+      "Her kan du se resultater fra nationale medicinske kvalitetsregistre og sammenligne indikatorer mellem nordiske lande",
+  },
+  fi: {
+    field: "Aihealue",
+    selectField: "Valitse aihealue",
+    lang: "Kieli",
+    title: "Pohjoismaiset vertailut",
+    subtitle:
+      "Täällä voit tarkastella kansallisten lääketieteellisten laaturekisterien tuloksia ja vertailla indikaattoreita Pohjoismaiden välillä",
+  },
+  is: {
+    field: "Fagsvið",
+    selectField: "Veldu fagsvið",
+    lang: "Tungumál",
+    title: "Norrænn samanburður",
+    subtitle:
+      "Hér getur þú skoðað niðurstöður úr landsbundnum læknisfræðilegum gæðaskrám og borið saman vísa á milli Norðurlanda",
+  },
+  en: {
+    field: "Subject area",
+    selectField: "Select subject area",
+    lang: "Language",
+    title: "Nordic comparisons",
+    subtitle:
+      "Here you can view results from national medical quality registries and compare indicators between Nordic countries",
+  },
+};
+
 export default function NordiskeSammenlingninger() {
   const [selectedMedicalFields, setSelectedMedicalFields] = useQueryState(
     "registries",
@@ -52,13 +109,11 @@ export default function NordiskeSammenlingninger() {
   );
 
   const [selectedLanguage, setSelectedLanguage] = useState("no");
+
   const handleLanguageChange = (
     event: SelectChangeEvent<string | string[]>,
   ) => {
-    const nextValue = event.target.value;
-    setSelectedLanguage(
-      Array.isArray(nextValue) ? (nextValue[0] ?? "no") : nextValue,
-    );
+    setSelectedLanguage(event.target.value as string);
   };
 
   const indicatorQuery = useIndicatorQuery({
@@ -80,29 +135,29 @@ export default function NordiskeSammenlingninger() {
     setMedicalFieldPopupOpen(true);
   };
 
-  const [urlCopied, setUrlCopied] = useState<boolean>(false);
-  const urlCopiedTimeout = 3000;
+  const emptyStateClassName =
+    "flex flex-col items-center justify-center  text-dark gap-10 min-h-50 md:min-h-100 my-6";
 
   return (
-    <Box>
+    <>
       <HeroBanner
-        description="Her kan du se resultater fra nasjonale medisinske kvalitetsregistre, og sammenligne indikatorer mellom nordiske land"
-        title="Nordiske sammenligninger"
+        description={titleNames[selectedLanguage]?.subtitle}
+        title={titleNames[selectedLanguage]?.title}
         image="/hero-bg-6.jpg"
       />
       <div className="flex bg-neutral-0 w-full align-middle justify-center px-6 md:px-12 sticky top-0 z-60 shadow-xs">
-        <div className="flex flex-col w-full h-full max-w-360">
+        <div className="hidden md:flex flex-col w-full h-full max-w-360">
           <Toolbar disableGutters={true}>
             <div className="flex flex-row max-w-360 w-full justify-between items-center pb-2 md:pb-4">
               <div className="flex flex-row md:flex-row gap-6 md:gap-4 w-full">
                 <div className="flex flex-col md:flex-row gap-3">
                   <div className="flex flex-col text-small font-semibold text-brand-primary-900">
-                    Fagområde
+                    {titleNames[selectedLanguage]?.field}
                     <Button
                       onClick={handleMedicalFieldButtonClick}
                       data-testid="MedicalFieldPopUpButton"
                     >
-                      Velg fagområde
+                      {titleNames[selectedLanguage]?.selectField}
                     </Button>
                   </div>
                   <MedicalFieldPopup
@@ -113,7 +168,7 @@ export default function NordiskeSammenlingninger() {
                     nordicOnly
                   />
                   <div className="flex flex-col text-small font-semibold text-brand-primary-900">
-                    Språk
+                    {titleNames[selectedLanguage]?.lang}
                     <Dropdown
                       value={selectedLanguage.toString()}
                       onChange={handleLanguageChange}
@@ -122,108 +177,46 @@ export default function NordiskeSammenlingninger() {
                   </div>
                 </div>
               </div>
-              <div
-                className="pb-4 pl-6 hidden md:block"
-                data-testid="copy-url-button"
-              >
-                <Button
-                  startIcon={<Icon size="small" symbol="content_copy" />}
-                  variant="secondary"
-                  onClick={() => {
-                    navigator.clipboard.writeText(window.location.href);
-                    setUrlCopied(true);
-                    setTimeout(() => {
-                      setUrlCopied(false);
-                    }, urlCopiedTimeout);
-                  }}
-                >
-                  {urlCopied ? "Link kopiert" : "Kopier denne visningen"}
-                </Button>
-              </div>
             </div>
           </Toolbar>
         </div>
       </div>
       <PageContent>
         {indicatorQuery.isLoading ? (
-          <Stack
-            spacing={2}
-            sx={{
-              minHeight: "320px",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
+          <Box className="bg-transparent">
             <LoadingLogo height={40} />
-          </Stack>
+          </Box>
         ) : indicatorQuery.isError ? (
-          <Stack
-            spacing={2}
-            sx={{
-              minHeight: "320px",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
+          <Box className="bg-transparent">
             <Typography variant="h5">Kunne ikke hente nordiske data</Typography>
-          </Stack>
+          </Box>
         ) : registers.length > 0 ? (
-          <div className="flex w-full items-center justify-center px-6 py-12 sm:px-12">
-            <Stack spacing={5} className="h-full w-full max-w-360">
-              {registers.map((register) => (
-                <Stack key={register.registerName} spacing={3}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      alignItems: "center",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #E5E7EB",
-                      borderRadius: "16px",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      px: 4,
-                      py: 2.5,
-                    }}
-                  >
-                    <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                      <Typography
-                        variant="h4"
-                        sx={{
-                          color: "#1E4EA1",
-                          fontSize: { xs: "1.6rem", md: "2rem" },
-                          fontWeight: 700,
-                          lineHeight: 1.2,
-                        }}
-                      >
-                        {register.registerShortName}
-                      </Typography>
-                    </Stack>
-                    <Button
-                      disabled={false}
-                      fullWidth={false}
-                      loading={false}
-                      onClick={() => {}}
-                      startIcon={<Icon size="small" symbol="more_vert" />}
-                      variant="secondary"
-                    >
-                      Last ned
-                    </Button>
-                  </Paper>
-
+          <div className="flex w-full items-center justify-center sm:px-12">
+            <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
+              <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
+            </div>
+            {registers.map((register) => (
+              <div
+                // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
+                key={register.registerName}
+                className={`hidden md:grid h-full w-full items-start gap-12 py-8 ${
+                  register.indicatorData.length === 1
+                    ? "grid-cols-1"
+                    : "md:grid-cols-1 lg:grid-cols-2"
+                }`}
+              >
+                {[0, 1].map((column) => (
                   <div
-                    // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
-                    className={`grid h-full w-full items-start gap-12 ${
-                      register.indicatorData.length === 1
-                        ? "grid-cols-1"
-                        : "md:grid-cols-1 lg:grid-cols-2"
-                    }`}
+                    key={column}
+                    className="flex flex-col gap-12 empty:hidden"
                   >
-                    {register.indicatorData
+                    {[...register.indicatorData]
                       .sort((a, b) => {
                         if (a.sortingName !== null && b.sortingName !== null) {
                           return a.sortingName?.localeCompare(b.sortingName);
                         } else return 0;
                       })
+                      .filter((_, index) => index % 2 === column)
                       .map((indicator) => (
                         <ChartCard
                           key={`${register.registerName}-${indicator.indicatorID}`}
@@ -233,36 +226,32 @@ export default function NordiskeSammenlingninger() {
                         />
                       ))}
                   </div>
-                </Stack>
-              ))}
-            </Stack>
+                ))}
+              </div>
+            ))}
           </div>
         ) : (
-          <Stack
-            spacing={6}
-            sx={{
-              height: "484px",
-              justifyContent: "center",
-              alignItems: "center",
-              background: "#FFFFFF",
-              border: "1px solid #2354AE",
-              borderRadius: "16px",
-            }}
+          <Box
+            border
+            className={`${emptyStateClassName} hidden md:flex flex-col justify-center`}
           >
-            <h3>
+            <h3
+              className="text-nowrap"
+              data-testid="hospital_profile_welcome_text"
+            >
               {selectedMedicalFields.length > 0
-                ? "Ingen nordiske data for valgt fagområde"
-                : "Velg et fagområde for å se resultater"}
+                ? "Ingen data for valgt fagområde"
+                : "Velg et fagområde du vil se resultater fra"}
             </h3>
-            {selectedMedicalFields.length === 0 && (
+            {selectedMedicalFields.length <= 0 && (
               <Button onClick={handleMedicalFieldButtonClick}>
                 Velg fagområde
               </Button>
             )}
-          </Stack>
+          </Box>
         )}
       </PageContent>
-    </Box>
+    </>
   );
 }
 
@@ -313,24 +302,38 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
   };
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
+    <div className="min-w-0 overflow-hidden rounded-lg bg-white">
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4 p-5">
           <div className="flex flex-col gap-1">
-            <h3 className="text-lg font-semibold text-neutral-800">
+            <h3 className="text-lg font-semibold text-neutral-800 max-w-md">
               {data.indicatorTitle ?? "Uten tittel"}
             </h3>
             <p className="text-sm text-neutral-500">{registryName}</p>
           </div>
-          <Button
-            onClick={() => {
-              setZoom(!zoom);
-            }}
-            startIcon={<Icon symbol="search" size="medium" />}
-            variant="filled"
-          >
-            Zoom
-          </Button>
+          <IconButtonGroup
+            items={[
+              {
+                symbol: "download",
+                size: "medium",
+                onClick: () => {
+                  apiRef.current?.exportAsImage({
+                    onBeforeExport: makeOnBeforeExport(
+                      data.indicatorTitle || "",
+                      registryName,
+                    ),
+                  });
+                },
+              },
+              {
+                symbol: "search",
+                size: "medium",
+                onClick: () => setZoom(!zoom),
+              },
+            ]}
+            border
+            size="small"
+          />
         </div>
       </div>
 
