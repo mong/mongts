@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.4](https://github.com/mong/mongts/compare/v1.7.3...v1.7.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update material-ui monorepo from v9.18.0 to v9.18.1 ([#5252](https://github.com/mong/mongts/issues/5252)) ([e6edaa7](https://github.com/mong/mongts/commit/e6edaa7a3a24d37b2a29422ee3aec9af4d737d77))
+* **deps:** update tanstack-query monorepo from v5.106.1 to v5.107.1 ([#5221](https://github.com/mong/mongts/issues/5221)) ([ae9fb1a](https://github.com/mong/mongts/commit/ae9fb1a0418432e8572b8d8836a84739e9bf7fa0))
+* nordic RotateDevice component placement ([#5279](https://github.com/mong/mongts/issues/5279)) ([674984e](https://github.com/mong/mongts/commit/674984ec01e03d33e91efeb64e0ecd592a60270e))
+
 ## [1.7.3](https://github.com/mong/mongts/compare/v1.7.2...v1.7.3) (2026-12-02)
 
 
