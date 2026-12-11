@@ -101,9 +101,6 @@ export const RequirementList = (props: RequirementListProps) => {
 
   return (
     <>
-      <Typography variant="h4" sx={{ marginBottom: 2 }}>
-        {`Registeret har oppnådd stadium/nivå ${rank.verdict} i ${year}`}
-      </Typography>
       <Accordion
         expanded={accordion1Expanded}
         onChange={() => setAccordion1Expanded(!accordion1Expanded)}

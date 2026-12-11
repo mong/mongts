@@ -247,8 +247,11 @@ export default function Stadiumfigur() {
         <PlotComponent plotData={plotData} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <div className="pb-4">{yearDropdownMenu}</div>
-        <h3>{`Ekspertgruppens vurdering av årsrapporten for ${selectedYear}`}</h3>
+        <div className="flex flex-row justify-between pb-4">
+          <h3>{`Ekspertgruppens vurdering av årsrapporten for ${selectedYear}`}</h3>
+          {yearDropdownMenu}
+        </div>
+
         <div style={{ width: "50%", paddingTop: "2rem" }}>
           <Markdown>
             {evaluationData
@@ -258,7 +261,12 @@ export default function Stadiumfigur() {
         </div>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
-        <div className="pb-4">{yearDropdownMenu}</div>
+        <div className="flex flex-row justify-between pb-4">
+          <h3>
+            {`Registeret har oppnådd stadium/nivå ${rankData.find((row) => row.year === selectedYear)?.verdict} i ${selectedYear}`}
+          </h3>
+          {yearDropdownMenu}
+        </div>
         {checkList}
       </CustomTabPanel>
     </Box>
