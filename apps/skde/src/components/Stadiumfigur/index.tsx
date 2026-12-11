@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@mong/material-ui";
 import { Box, Stack, styled, Tab, Tabs, Typography } from "@mui/material";
 import { LineChartPro } from "@mui/x-charts-pro";
 import { useSearchParams } from "next/navigation";
@@ -18,7 +19,6 @@ const levelAColour = "#58A55C";
 const levelBColour = "#FD9C00";
 const levelCColour = "#D85140";
 const noLevelColour = "#777777";
-const reportYear = defaultReviewYear;
 
 type XyData = { x: number; y: string };
 
@@ -126,9 +126,23 @@ function CustomTabPanel(props: TabPanelProps) {
 export default function Stadiumfigur() {
   // Copy-paste code from https://mui.com/material-ui/react-tabs/
   const [value, setValue] = React.useState(0);
+  const [selectedYear, setSelectedYear] = React.useState(defaultReviewYear);
+
+  const numberOfYearOptions = 3;
 
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
+  };
+
+  const yearDropdownItems = {
+    groups: [
+      {
+        items: Array.from({ length: numberOfYearOptions }, (_, i) => {
+          const year = defaultReviewYear - i;
+          return { value: year.toString(), label: year.toString() };
+        }),
+      },
+    ],
   };
 
   function a11yProps(index: number) {
@@ -140,7 +154,7 @@ export default function Stadiumfigur() {
   // End copy-paste code
 
   const rankQuery = useRegistryRankQuery();
-  const evaluationQuery = useRegistryEvaluationQuery(reportYear);
+  const evaluationQuery = useRegistryEvaluationQuery(selectedYear);
 
   const searchParams = useSearchParams();
 
@@ -148,7 +162,7 @@ export default function Stadiumfigur() {
 
   const checkList = RequirementList({
     registry: registry ? registry : "",
-    year: reportYear,
+    year: selectedYear,
   });
 
   if (rankQuery.isFetching || evaluationQuery.isFetching) {
@@ -202,6 +216,20 @@ export default function Stadiumfigur() {
       } as PlotData;
     });
 
+  const yearDropdownMenu = (
+    <Dropdown
+      disabled={false}
+      width="10rem"
+      items={yearDropdownItems}
+      multiple={false}
+      onChange={(event) => {
+        setSelectedYear(Number(event.target.value));
+      }}
+      placeholder="Select an item"
+      value={selectedYear.toString()}
+    />
+  );
+
   return (
     <Box sx={{ width: "100%" }}>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -219,19 +247,18 @@ export default function Stadiumfigur() {
         <PlotComponent plotData={plotData} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <h3>{`Ekspertgruppens vurdering av årsrapporten for ${reportYear}`}</h3>
-        <Typography
-          style={{ width: "50%", paddingTop: "2rem" }}
-          variant="body1"
-        >
+        <div className="pb-4">{yearDropdownMenu}</div>
+        <h3>{`Ekspertgruppens vurdering av årsrapporten for ${selectedYear}`}</h3>
+        <div style={{ width: "50%", paddingTop: "2rem" }}>
           <Markdown>
             {evaluationData
               ? evaluationData.evaluation_text
               : "Ingen evaluering tilgjengelig"}
           </Markdown>
-        </Typography>
+        </div>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={2}>
+        <div className="pb-4">{yearDropdownMenu}</div>
         {checkList}
       </CustomTabPanel>
     </Box>
