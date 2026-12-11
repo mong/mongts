@@ -8,6 +8,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
 import type { RegistryRank, RegistryRequirement, RegistryScores } from "types";
 import {
   useRegistryRankQuery,
@@ -55,6 +56,11 @@ const mapCheckList = (
 export const RequirementList = (props: RequirementListProps) => {
   const { registry, year } = props;
 
+  const [accordion1Expanded, setAccordion1Expanded] = useState(true);
+  const [accordion2Expanded, setAccordion2Expanded] = useState(true);
+  const [accordion3Expanded, setAccordion3Expanded] = useState(true);
+  const [accordion4Expanded, setAccordion4Expanded] = useState(true);
+
   const requirementsQuery = useRegistryRequirementsQuery();
   const scoresQuery = useRegistryScoresQuery(year);
   const rankQuery = useRegistryRankQuery(year);
@@ -95,10 +101,10 @@ export const RequirementList = (props: RequirementListProps) => {
 
   return (
     <>
-      <Typography variant="h4" sx={{ marginBottom: 2 }}>
-        {`Registeret har oppnådd stadium/nivå ${rank.verdict} i ${year}`}
-      </Typography>
-      <Accordion defaultExpanded={rank.verdict.includes("1")}>
+      <Accordion
+        expanded={accordion1Expanded}
+        onChange={() => setAccordion1Expanded(!accordion1Expanded)}
+      >
         <AccordionSummary id="stadium2" expandIcon={<ExpandMoreIcon />}>
           Krav til stadium 2
         </AccordionSummary>
@@ -109,7 +115,10 @@ export const RequirementList = (props: RequirementListProps) => {
         </AccordionDetails>
       </Accordion>
 
-      <Accordion defaultExpanded={rank.verdict.includes("2")}>
+      <Accordion
+        expanded={accordion2Expanded}
+        onChange={() => setAccordion2Expanded(!accordion2Expanded)}
+      >
         <AccordionSummary id="stadium3" expandIcon={<ExpandMoreIcon />}>
           Krav til stadium 3
         </AccordionSummary>
@@ -120,7 +129,10 @@ export const RequirementList = (props: RequirementListProps) => {
         </AccordionDetails>
       </Accordion>
 
-      <Accordion defaultExpanded={rank.verdict.includes("3")}>
+      <Accordion
+        expanded={accordion3Expanded}
+        onChange={() => setAccordion3Expanded(!accordion3Expanded)}
+      >
         <AccordionSummary id="stadium4" expandIcon={<ExpandMoreIcon />}>
           Krav til stadium 4
         </AccordionSummary>
@@ -131,7 +143,10 @@ export const RequirementList = (props: RequirementListProps) => {
         </AccordionDetails>
       </Accordion>
 
-      <Accordion>
+      <Accordion
+        expanded={accordion4Expanded}
+        onChange={() => setAccordion4Expanded(!accordion4Expanded)}
+      >
         <AccordionSummary id="level" expandIcon={<ExpandMoreIcon />}>
           Krav til nivå A og B
         </AccordionSummary>
