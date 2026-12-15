@@ -49,6 +49,7 @@ type titleNamesType = {
   lang: string;
   title: string;
   subtitle: string;
+  about: string;
 };
 
 const titleNames: Record<string, titleNamesType> = {
@@ -59,6 +60,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Nordiske sammenligninger",
     subtitle:
       "Her kan du se resultater fra nasjonale medisinske kvalitetsregistre, og sammenligne indikatorer mellom nordiske land",
+    about: "Om indikatoren",
   },
   se: {
     field: "Ämnesområde",
@@ -67,6 +69,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Nordiska jämförelser",
     subtitle:
       "Här kan du se resultat från nationella medicinska kvalitetsregister och jämföra indikatorer mellan nordiska länder",
+    about: "Om indikatorn",
   },
   dk: {
     field: "Fagområde",
@@ -75,6 +78,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Nordiske sammenligninger",
     subtitle:
       "Her kan du se resultater fra nationale medicinske kvalitetsregistre og sammenligne indikatorer mellem nordiske lande",
+    about: "Om indikatoren",
   },
   fi: {
     field: "Aihealue",
@@ -83,6 +87,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Pohjoismaiset vertailut",
     subtitle:
       "Täällä voit tarkastella kansallisten lääketieteellisten laaturekisterien tuloksia ja vertailla indikaattoreita Pohjoismaiden välillä",
+    about: "Tietoa indikaattorista",
   },
   is: {
     field: "Fagsvið",
@@ -91,6 +96,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Norrænn samanburður",
     subtitle:
       "Hér getur þú skoðað niðurstöður úr landsbundnum læknisfræðilegum gæðaskrám og borið saman vísa á milli Norðurlanda",
+    about: "Um vísinn",
   },
   en: {
     field: "Subject area",
@@ -99,6 +105,7 @@ const titleNames: Record<string, titleNamesType> = {
     title: "Nordic comparisons",
     subtitle:
       "Here you can view results from national medical quality registries and compare indicators between Nordic countries",
+    about: "About the indicator",
   },
 };
 
@@ -182,6 +189,9 @@ export default function NordiskeSammenlingninger() {
         </div>
       </div>
       <PageContent>
+        <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
+          <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
+        </div>
         {indicatorQuery.isLoading ? (
           <Box className="bg-transparent">
             <LoadingLogo height={40} />
@@ -192,9 +202,6 @@ export default function NordiskeSammenlingninger() {
           </Box>
         ) : registers.length > 0 ? (
           <div className="flex w-full items-center justify-center sm:px-12">
-            <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
-              <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
-            </div>
             {registers.map((register) => (
               <div
                 // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
@@ -202,7 +209,7 @@ export default function NordiskeSammenlingninger() {
                 className={`hidden md:grid h-full w-full items-start gap-12 py-8 ${
                   register.indicatorData.length === 1
                     ? "grid-cols-1"
-                    : "md:grid-cols-1 lg:grid-cols-2"
+                    : "lg:grid-cols-1 xl:grid-cols-2"
                 }`}
               >
                 {[0, 1].map((column) => (
@@ -305,8 +312,8 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
     <div className="min-w-0 overflow-hidden rounded-lg bg-white">
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4 p-5">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-lg font-semibold text-neutral-800 max-w-md">
+          <div className="flex flex-col gap-1 min-h-[4lh]">
+            <h3 className="text-lg font-semibold text-neutral-800 max-w-md line-clamp-2 hover:line-clamp-none">
               {data.indicatorTitle ?? "Uten tittel"}
             </h3>
             <p className="text-sm text-neutral-500">{registryName}</p>
@@ -357,7 +364,7 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
           <AccordionItem
             defaultOpen={false}
             showIcon
-            title="Data og datakvalitet"
+            title={titleNames[language]?.about}
             variant="text"
           >
             <Markdown>{data.longDescription ?? ""}</Markdown>

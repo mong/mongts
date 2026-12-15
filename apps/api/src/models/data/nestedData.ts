@@ -57,13 +57,23 @@ export const indTable = (filter?: Filter): Promise<IndicatorData[]> =>
 export const regTable = (filter?: Filter): Promise<Registry[]> =>
   db
     .select(
-      "full_name as registerFullName",
-      "name as registerName",
-      "short_name as registerShortName",
-      "id as registerID",
-      "nordic as nordic",
+      db.raw(
+        "COALESCE(registry_description.full_name, registry.full_name) as registerFullName",
+      ),
+      "registry.name as registerName",
+      db.raw(
+        "COALESCE(registry_description.short_name, registry.short_name) as registerShortName",
+      ),
+      "registry.id as registerID",
+      "registry.nordic as nordic",
     )
     .from("registry")
+    .leftJoin("registry_description", function () {
+      this.on("registry.id", "=", "registry_description.registry_id").andOnVal(
+        "registry_description.language",
+        filter?.language ?? DEFAULT_LANGUAGE,
+      );
+    })
     .modify(withRegFilter, filter);
 
 function withRegFilter(builder: Knex.QueryBuilder, filter?: Filter) {
