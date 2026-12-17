@@ -106,20 +106,15 @@ export const Markdown = ({ children, lang }: MarkdownProp) => {
     },
     ul({ children }) {
       return (
-        <ul style={{ padding: "2rem", listStyle: "inherit" }}>
-          {<li>{children}</li>}
-        </ul>
+        <div style={{ padding: "2rem", listStyle: "inherit" }}>{children}</div>
       );
     },
     ol({ children }) {
       return (
-        <ol style={{ padding: "2rem", listStyle: "inherit" }}>
-          {<li>{children}</li>}
-        </ol>
+        <div style={{ padding: "2rem", listStyleType: "decimal" }}>
+          {children}
+        </div>
       );
-    },
-    li({ children }) {
-      return <li>{children}</li>;
     },
   };
   return (
