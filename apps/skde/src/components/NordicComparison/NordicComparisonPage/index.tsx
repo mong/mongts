@@ -46,66 +46,100 @@ const languageDropdownItems = {
 type titleNamesType = {
   field: string;
   selectField: string;
+  selectFieldDesc: string;
+  noData: string;
+  errData: string;
   lang: string;
   title: string;
   subtitle: string;
   about: string;
+  rotateDevice: string;
 };
 
 const titleNames: Record<string, titleNamesType> = {
   no: {
     field: "Fagområde",
     selectField: "Velg fagområde",
+    selectFieldDesc: "Velg et fagområde du vil se resultater fra",
+    noData: "Ingen data for valgt fagområde",
+    errData: "Kunne ikke hente nordiske data",
     lang: "Språk",
     title: "Nordiske sammenligninger",
     subtitle:
       "Her kan du se resultater fra nasjonale medisinske kvalitetsregistre, og sammenligne indikatorer mellom nordiske land",
     about: "Om indikatoren",
+    rotateDevice:
+      "Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din.",
   },
   se: {
     field: "Ämnesområde",
     selectField: "Välj ämnesområde",
+    selectFieldDesc: "Välj ett ämnesområde som du vill se resultat från",
+    noData: "Inga data för valt ämnesområde",
+    errData: "Kunde inte hämta nordiska data",
     lang: "Språk",
     title: "Nordiska jämförelser",
     subtitle:
       "Här kan du se resultat från nationella medicinska kvalitetsregister och jämföra indikatorer mellan nordiska länder",
     about: "Om indikatorn",
+    rotateDevice:
+      "Innehållet stöds endast på bredare skärmar. Prova att vrida på enheten.",
   },
   dk: {
     field: "Fagområde",
     selectField: "Vælg fagområde",
+    selectFieldDesc: "Vælg et fagområde, du vil se resultater fra",
+    noData: "Ingen data for valgt fagområde",
+    errData: "Kunne ikke hente nordiske data",
     lang: "Sprog",
     title: "Nordiske sammenligninger",
     subtitle:
       "Her kan du se resultater fra nationale medicinske kvalitetsregistre og sammenligne indikatorer mellem nordiske lande",
     about: "Om indikatoren",
+    rotateDevice:
+      "Indholdet understøttes kun på bredere skærme. Prøv at vende din enhed.",
   },
   fi: {
     field: "Aihealue",
     selectField: "Valitse aihealue",
+    selectFieldDesc: "Valitse aihealue, jonka tuloksia haluat tarkastella",
+    noData: "Ei tietoja valitulle aihealueelle",
+    errData: "Pohjoismaisia tietoja ei voitu hakea",
     lang: "Kieli",
     title: "Pohjoismaiset vertailut",
     subtitle:
       "Täällä voit tarkastella kansallisten lääketieteellisten laaturekisterien tuloksia ja vertailla indikaattoreita Pohjoismaiden välillä",
     about: "Tietoa indikaattorista",
+    rotateDevice:
+      "Sisältöä tuetaan vain leveämmillä näytöillä. Kokeile kääntää laitettasi.",
   },
   is: {
     field: "Fagsvið",
     selectField: "Veldu fagsvið",
+    selectFieldDesc: "Veldu fagsvið sem þú vilt sjá niðurstöður frá",
+    noData: "Engin gögn fyrir valið fagsvið",
+    errData: "Ekki tókst að sækja norræn gögn",
     lang: "Tungumál",
     title: "Norrænn samanburður",
     subtitle:
       "Hér getur þú skoðað niðurstöður úr landsbundnum læknisfræðilegum gæðaskrám og borið saman vísa á milli Norðurlanda",
     about: "Um vísinn",
+    rotateDevice:
+      "Efnið er aðeins stutt á breiðari skjám. Prófaðu að snúa tækinu.",
   },
   en: {
     field: "Subject area",
     selectField: "Select subject area",
+    selectFieldDesc: "Select a subject area you want to see results from",
+    noData: "No data for selected subject area",
+    errData: "Could not retrieve Nordic data",
     lang: "Language",
     title: "Nordic comparisons",
     subtitle:
       "Here you can view results from national medical quality registries and compare indicators between Nordic countries",
     about: "About the indicator",
+    rotateDevice:
+      "This content is only supported on wider screens. Try rotating your device.",
   },
 };
 
@@ -188,17 +222,19 @@ export default function NordiskeSammenlingninger() {
           </Toolbar>
         </div>
       </div>
+      <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
+        <RotateDevice message={titleNames[selectedLanguage]?.rotateDevice} />
+      </div>
       <PageContent>
-        <div className="flex md:hidden flex-col gap-(--spacing-4) p-8 text-brand-primary-600">
-          <RotateDevice message="Innholdet støttes kun på bredere skjermer. Prøv å snu enheten din." />
-        </div>
         {indicatorQuery.isLoading ? (
-          <Box className="bg-transparent">
+          <Box className="hidden md:flex bg-transparent">
             <LoadingLogo height={40} />
           </Box>
         ) : indicatorQuery.isError ? (
-          <Box className="bg-transparent">
-            <Typography variant="h5">Kunne ikke hente nordiske data</Typography>
+          <Box className="hidden md:flex bg-transparent">
+            <Typography variant="h5">
+              {titleNames[selectedLanguage]?.errData}
+            </Typography>
           </Box>
         ) : registers.length > 0 ? (
           <Accordion keyId="nordic-indicators" variant="text">
@@ -252,12 +288,12 @@ export default function NordiskeSammenlingninger() {
               data-testid="hospital_profile_welcome_text"
             >
               {selectedMedicalFields.length > 0
-                ? "Ingen data for valgt fagområde"
-                : "Velg et fagområde du vil se resultater fra"}
+                ? titleNames[selectedLanguage]?.noData
+                : titleNames[selectedLanguage]?.selectFieldDesc}
             </h3>
             {selectedMedicalFields.length <= 0 && (
               <Button onClick={handleMedicalFieldButtonClick}>
-                Velg fagområde
+                {titleNames[selectedLanguage]?.selectField}
               </Button>
             )}
           </Box>
@@ -279,7 +315,7 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
   const apiRef = useChartProApiRef<"line">();
 
   if (data.data === undefined) {
-    return <div>No data</div>;
+    return <div>{titleNames[language]?.noData}</div>;
   }
 
   const dataFormat = data.format ? data.format : ",.0%";
@@ -319,7 +355,7 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
         <div className="flex items-start justify-between gap-4 p-5">
           <div className="flex flex-col gap-1 min-h-[4lh]">
             <h3 className="text-lg font-semibold text-neutral-800 max-w-md line-clamp-2 hover:line-clamp-none">
-              {data.indicatorTitle ?? "Uten tittel"}
+              {data.indicatorTitle}
             </h3>
             <p className="text-sm text-neutral-500">{registryName}</p>
           </div>
