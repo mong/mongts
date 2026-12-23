@@ -237,42 +237,47 @@ export default function NordiskeSammenlingninger() {
             </Typography>
           </Box>
         ) : registers.length > 0 ? (
-          <div className="flex w-full items-center justify-center sm:px-12">
-            {registers.map((register) => (
-              <div
-                // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
-                key={register.registerName}
-                className={`hidden md:grid h-full w-full items-start gap-12 py-8 ${
-                  register.indicatorData.length === 1
-                    ? "grid-cols-1"
-                    : "lg:grid-cols-1 xl:grid-cols-2"
-                }`}
-              >
-                {[0, 1].map((column) => (
-                  <div
-                    key={column}
-                    className="flex flex-col gap-12 empty:hidden"
-                  >
-                    {[...register.indicatorData]
-                      .sort((a, b) => {
-                        if (a.sortingName !== null && b.sortingName !== null) {
-                          return a.sortingName?.localeCompare(b.sortingName);
-                        } else return 0;
-                      })
-                      .filter((_, index) => index % 2 === column)
-                      .map((indicator) => (
-                        <ChartCard
-                          key={`${register.registerName}-${indicator.indicatorID}`}
-                          data={indicator}
-                          registryName={register.registerFullName}
-                          language={selectedLanguage}
-                        />
-                      ))}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+          <Accordion keyId="nordic-indicators" variant="text">
+            <div className="flex w-full items-center justify-center sm:px-12">
+              {registers.map((register) => (
+                <div
+                  // Container for chart, if only 1 chart it will span the full width, otherwise it will be a responsive grid
+                  key={register.registerName}
+                  className={`hidden md:grid h-full w-full items-start gap-12 py-8 ${
+                    register.indicatorData.length === 1
+                      ? "grid-cols-1"
+                      : "lg:grid-cols-1 xl:grid-cols-2"
+                  }`}
+                >
+                  {[0, 1].map((column) => (
+                    <div
+                      key={column}
+                      className="flex flex-col gap-12 empty:hidden"
+                    >
+                      {[...register.indicatorData]
+                        .sort((a, b) => {
+                          if (
+                            a.sortingName !== null &&
+                            b.sortingName !== null
+                          ) {
+                            return a.sortingName?.localeCompare(b.sortingName);
+                          } else return 0;
+                        })
+                        .filter((_, index) => index % 2 === column)
+                        .map((indicator) => (
+                          <ChartCard
+                            key={`${register.registerName}-${indicator.indicatorID}`}
+                            data={indicator}
+                            registryName={register.registerFullName}
+                            language={selectedLanguage}
+                          />
+                        ))}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </Accordion>
         ) : (
           <Box
             border
@@ -396,16 +401,14 @@ function ChartCard({ data, registryName, language }: ChartCardProps) {
         showLogo={false}
       />
       <div className="px-5 pb-5">
-        <Accordion keyId={`accordion-${data.indicatorID}`} variant="text">
-          <AccordionItem
-            defaultOpen={false}
-            showIcon
-            title={titleNames[language]?.about}
-            variant="text"
-          >
-            <Markdown>{data.longDescription ?? ""}</Markdown>
-          </AccordionItem>
-        </Accordion>
+        <AccordionItem
+          defaultOpen={false}
+          showIcon
+          title={titleNames[language]?.about}
+          variant="text"
+        >
+          <Markdown>{data.longDescription ?? ""}</Markdown>
+        </AccordionItem>
       </div>
     </div>
   );
