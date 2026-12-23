@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.0](https://github.com/mong/mongts/compare/v1.7.3...v1.8.0) (2026-12-23)
+
+
+### Features
+
+* extended translations on nordic ([#5287](https://github.com/mong/mongts/issues/5287)) ([58254c4](https://github.com/mong/mongts/commit/58254c49b4d12c4d7498e7d071b295c734f8535f))
+* support translated registry names and qol fixes ([#5282](https://github.com/mong/mongts/issues/5282)) ([e30b9a5](https://github.com/mong/mongts/commit/e30b9a537df74ff10d58e2bcfa89b9f63fecdc50))
+* velg år i stadievurdering ([#5281](https://github.com/mong/mongts/issues/5281)) ([8eabb7d](https://github.com/mong/mongts/commit/8eabb7d38f4973fa2b57f63fb086bcff34beffbd))
+
+
+### Bug Fixes
+
+* closes accordion on other open ([#5288](https://github.com/mong/mongts/issues/5288)) ([a84993a](https://github.com/mong/mongts/commit/a84993a4911349d5ea39abd1ef4c025f81ce8817)), closes [#5285](https://github.com/mong/mongts/issues/5285)
+* **deps:** update material-ui monorepo from v9.18.0 to v9.18.1 ([#5252](https://github.com/mong/mongts/issues/5252)) ([e6edaa7](https://github.com/mong/mongts/commit/e6edaa7a3a24d37b2a29422ee3aec9af4d737d77))
+* **deps:** update tanstack-query monorepo from v5.106.1 to v5.107.1 ([#5221](https://github.com/mong/mongts/issues/5221)) ([ae9fb1a](https://github.com/mong/mongts/commit/ae9fb1a0418432e8572b8d8836a84739e9bf7fa0))
+* nordic RotateDevice component placement ([#5279](https://github.com/mong/mongts/issues/5279)) ([674984e](https://github.com/mong/mongts/commit/674984ec01e03d33e91efeb64e0ecd592a60270e))
+
 ## [1.7.3](https://github.com/mong/mongts/compare/v1.7.2...v1.7.3) (2026-12-02)
 
 
