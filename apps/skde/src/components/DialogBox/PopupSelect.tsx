@@ -20,8 +20,10 @@ export type PopupSelectData = {
   value: string;
   /** Visible label name. */
   label: string;
-  /** Is not selectable */
+  /** Does not contain any data */
   disabled?: boolean;
+  /** Is not a selectable option */
+  invalid?: boolean;
   /** Array of children of the same datatype. */
   children?: PopupSelectData[];
 };
@@ -116,11 +118,13 @@ export const PopupSelect = (props: PopupSelectProps) => {
     setQuery([]);
   };
 
+  const selected = path.at(-1);
   const handleSubmit = () => {
-    const selected = path[path.length - 1];
-    if (selected) {
-      setQuery([selected.value]);
+    if (!selected) {
+      return;
     }
+
+    setQuery([selected.value]);
     setOpen(false);
   };
 
@@ -237,7 +241,12 @@ export const PopupSelect = (props: PopupSelectProps) => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClear}>{labels.popupClear}</Button>
-          <Button onClick={handleSubmit}>{labels.popupShow}</Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={!selected || selected.invalid}
+          >
+            {labels.popupShow}
+          </Button>
         </DialogActions>
       </div>
     </Dialog>

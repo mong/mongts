@@ -266,6 +266,7 @@ export default function NordiskeSammenlingninger() {
     value: field.shortName,
     label: field.name,
     disabled: !field.registers.some(hasData),
+    invalid: true,
     children: field.registers.map((registry) => {
       const match = registryData.find((row) => row.rname === registry);
       return {
