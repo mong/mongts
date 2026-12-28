@@ -14,18 +14,31 @@ import {
 } from "@mong/material-ui";
 import { type SelectChangeEvent, Toolbar, Typography } from "@mui/material";
 import { useChartProApiRef } from "@mui/x-charts-pro";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
-import type { IndicatorData, RegisterData } from "types";
+import type {
+  IndicatorData,
+  Medfield,
+  RegisterData,
+  RegisterName,
+} from "types";
 import { mainQueryStateConfig } from "@/app_config";
-import { MedicalFieldPopup } from "@/components/DialogBox/MedicalFieldPopup";
+import {
+  PopupSelect,
+  type PopupSelectData,
+} from "@/components/DialogBox/PopupSelect";
 import { Markdown } from "@/components/Markdown";
 import { getLastCompleteYear } from "@/helpers/functions";
 import {
   formatMuiChartDataV2,
   makeOnBeforeExport,
 } from "@/helpers/functions/formatMuiChartData";
-import { useIndicatorQuery } from "@/helpers/hooks/apihooks";
+import {
+  useIndicatorQuery,
+  useMedicalFieldsQuery,
+  useRegisterNamesQuery,
+} from "@/helpers/hooks/apihooks";
 import { MuiLineChart } from "../../Charts/MuiLineChart";
 
 const languageDropdownItems = {
@@ -47,6 +60,9 @@ type titleNamesType = {
   field: string;
   selectField: string;
   selectFieldDesc: string;
+  selectFieldCol: string;
+  popupShow: string;
+  popupClear: string;
   noData: string;
   errData: string;
   lang: string;
@@ -61,6 +77,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Fagområde",
     selectField: "Velg fagområde",
     selectFieldDesc: "Velg et fagområde du vil se resultater fra",
+    selectFieldCol: "Velg et fagområde på venstre side",
+    popupShow: "Vis resultat",
+    popupClear: "Tøm filter",
     noData: "Ingen data for valgt fagområde",
     errData: "Kunne ikke hente nordiske data",
     lang: "Språk",
@@ -75,6 +94,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Ämnesområde",
     selectField: "Välj ämnesområde",
     selectFieldDesc: "Välj ett ämnesområde som du vill se resultat från",
+    selectFieldCol: "Välj ett ämnesområde till vänster",
+    popupShow: "Visa resultat",
+    popupClear: "Rensa filter",
     noData: "Inga data för valt ämnesområde",
     errData: "Kunde inte hämta nordiska data",
     lang: "Språk",
@@ -89,6 +111,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Fagområde",
     selectField: "Vælg fagområde",
     selectFieldDesc: "Vælg et fagområde, du vil se resultater fra",
+    selectFieldCol: "Vælg et fagområde i venstre side",
+    popupShow: "Vis resultat",
+    popupClear: "Ryd filter",
     noData: "Ingen data for valgt fagområde",
     errData: "Kunne ikke hente nordiske data",
     lang: "Sprog",
@@ -103,6 +128,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Aihealue",
     selectField: "Valitse aihealue",
     selectFieldDesc: "Valitse aihealue, jonka tuloksia haluat tarkastella",
+    selectFieldCol: "Valitse aihealue vasemmalta",
+    popupShow: "Näytä tulokset",
+    popupClear: "Tyhjennä suodatin",
     noData: "Ei tietoja valitulle aihealueelle",
     errData: "Pohjoismaisia tietoja ei voitu hakea",
     lang: "Kieli",
@@ -117,6 +145,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Fagsvið",
     selectField: "Veldu fagsvið",
     selectFieldDesc: "Veldu fagsvið sem þú vilt sjá niðurstöður frá",
+    selectFieldCol: "Veldu fagsvið vinstra megin",
+    popupShow: "Sýna niðurstöður",
+    popupClear: "Hreinsa síu",
     noData: "Engin gögn fyrir valið fagsvið",
     errData: "Ekki tókst að sækja norræn gögn",
     lang: "Tungumál",
@@ -131,6 +162,9 @@ const titleNames: Record<string, titleNamesType> = {
     field: "Subject area",
     selectField: "Select subject area",
     selectFieldDesc: "Select a subject area you want to see results from",
+    selectFieldCol: "Select a subject area on the left",
+    popupShow: "Show results",
+    popupClear: "Clear filter",
     noData: "No data for selected subject area",
     errData: "Could not retrieve Nordic data",
     lang: "Language",
@@ -179,6 +213,70 @@ export default function NordiskeSammenlingninger() {
   const emptyStateClassName =
     "flex flex-col items-center justify-center  text-dark gap-10 min-h-50 md:min-h-100 my-6";
 
+  const filterSelectableMedicalFields = (
+    medicalFieldData: Medfield[],
+    registryData: RegisterName[],
+    nordicOnly?: boolean,
+  ) => {
+    const filteredRegistryData = registryData.filter((row) =>
+      nordicOnly ? row.nordic === 1 : row.nordic !== 1,
+    );
+
+    const filteredMedicalFields = medicalFieldData
+      .map((field) => ({
+        ...field,
+        registers: field.registers.filter((registry) =>
+          filteredRegistryData.some((row) => row.rname === registry),
+        ),
+      }))
+      .filter((field) => field.registers.length > 0);
+
+    return {
+      registryData: filteredRegistryData,
+      medicalFields: filteredMedicalFields,
+    };
+  };
+
+  const medicalFieldsQuery: UseQueryResult<Medfield[], Error> =
+    useMedicalFieldsQuery(true);
+
+  const registryQuery: UseQueryResult<RegisterName[], Error> =
+    useRegisterNamesQuery();
+
+  const { registryData, medicalFields: medicalFieldsData } =
+    filterSelectableMedicalFields(
+      medicalFieldsQuery.data ?? [],
+      registryQuery.data ?? [],
+      true,
+    );
+
+  const hasData = (registerName: string): boolean => {
+    const register = indicatorQuery.data?.find(
+      (row: RegisterData) => row.registerName === registerName,
+    );
+
+    if (!register) return false;
+
+    return register.indicatorData.some((indicator: IndicatorData) =>
+      indicator.data?.some((point) => point.var !== null),
+    );
+  };
+
+  const fieldOptions: PopupSelectData[] = medicalFieldsData.map((field) => ({
+    value: field.shortName,
+    label: field.name,
+    disabled: !field.registers.some(hasData),
+    invalid: true,
+    children: field.registers.map((registry) => {
+      const match = registryData.find((row) => row.rname === registry);
+      return {
+        value: registry,
+        label: match?.short_name ?? registry,
+        disabled: !hasData(registry),
+      };
+    }),
+  }));
+
   return (
     <>
       <HeroBanner
@@ -201,12 +299,17 @@ export default function NordiskeSammenlingninger() {
                       {titleNames[selectedLanguage]?.selectField}
                     </Button>
                   </div>
-                  <MedicalFieldPopup
-                    open={medicalFieldPopupOpen}
-                    updateRegistries={setSelectedMedicalFields}
-                    setOpen={setMedicalFieldPopupOpen}
-                    onSubmit={setSelectedMedicalFields}
-                    nordicOnly
+                  <PopupSelect
+                    openState={[
+                      medicalFieldPopupOpen,
+                      setMedicalFieldPopupOpen,
+                    ]}
+                    queryState={[
+                      selectedMedicalFields,
+                      setSelectedMedicalFields,
+                    ]}
+                    data={fieldOptions}
+                    labels={titleNames[selectedLanguage]}
                   />
                   <div className="flex flex-col text-small font-semibold text-brand-primary-900">
                     {titleNames[selectedLanguage]?.lang}
