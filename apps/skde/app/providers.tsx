@@ -57,7 +57,7 @@ export function Providers({ children }: ProvidersProps) {
           />
           {!isLandingPage && (
             <Breadcrumbs
-              leading={[{ name: "Analyseverktøy", href: "/" }]}
+              leading={[{ name: "Tall om helsetjenesten", href: "/" }]}
               pathname={pathname}
             />
           )}
