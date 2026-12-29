@@ -5,7 +5,7 @@ import { materialSymbolsOutlined } from "@/fonts/materialSymbolsOutlined";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "SKDE analyseverktøy",
+  title: "SKDE Tall om helsetjenesten",
   description:
     "Oversikt over kvalitet, resultater og variasjon i helsetjenesten.",
   icons: {

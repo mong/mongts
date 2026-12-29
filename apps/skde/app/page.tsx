@@ -23,7 +23,7 @@ export default function Home() {
             <div className="flex text-4xl pr-2.5 material-symbols-outlined">
               arrow_circle_down
             </div>
-            Utforsk våre analyseverktøy
+            Utforsk tall om helsetjenesten
           </div>
         </div>
       </div>
