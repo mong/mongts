@@ -52,6 +52,7 @@ export const indTable = (filter?: Filter): Promise<IndicatorData[]> =>
       );
     })
     .where("include", 1)
+    .whereNot("type", "dg_beregnet_andel")
     .modify(withIndFilter, filter);
 
 export const regTable = (filter?: Filter): Promise<Registry[]> =>
